@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GDC OneSalesforce Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'DM Sans', system-ui, sans-serif; }
+    
+    :root {
+      --bar: #0f172a;
+      --bar-text: #f8fafc;
+      --accent: #0ea5e9;
+      --surface: #f8fafc;
+    }
+    
+    .glass {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .gradient-bg {
+      background: var(--accent);
+    }
+    
+    .col-filter-input {
+      width: 100%;
+      min-width: 60px;
+      padding: 5px 10px;
+      font-size: 11px;
+      border: none;
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 0;
+      background: transparent;
+      transition: border-color 0.15s;
+    }
+    .col-filter-input:focus {
+      outline: none;
+      border-bottom-color: var(--accent);
+    }
+    .col-filter-input::placeholder {
+      color: #94a3b8;
+    }
+    
+    .nav-item {
+      transition: all 0.15s;
+      color: #0a0a0a;
+      padding: 10px 16px;
+      margin: 0 -1px;
+    }
+    
+    .nav-item.active {
+      color: #fff;
+      font-weight: 700;
+      background: var(--accent);
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(14,165,233,0.35);
+      border-bottom: 3px solid transparent;
+    }
+    
+    .nav-item:hover:not(.active) {
+      color: var(--bar);
+      background: rgba(255,255,255,0.5);
+    }
+    
+    .nav-item::before { display: none; }
+    
+    .input-modern {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s;
+    }
+    
+    .input-modern:focus {
+      background: white;
+      border-color: var(--accent);
+    }
+    
+    .btn-primary {
+      background: var(--bar);
+      transition: all 0.15s;
+    }
+    
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
+
+    .flash-entry-form {
+      animation: entryFormFlash 1.2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @keyframes entryFormFlash {
+      0%, 100% { opacity: 1; color: #475569; }
+      50% { opacity: 0.35; color: #0ea5e9; }
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+    
+    #mainContentPane.cl-view-compact #headerSection { padding-bottom: 0.75rem; margin-bottom: 0.75rem; position: sticky; top: 110px; z-index: 6; background: #fff; }
+    #mainContentPane.cl-view-compact #headerSection h2 { font-size: 1.25rem; }
+    #mainContentPane.cl-view-compact #headerSection p { font-size: 0.75rem; margin-top: 0.25rem; }
+    #mainContentPane.cl-view-compact #clViewStickyBlock { position: sticky; top: 175px; z-index: 5; background: #fff; padding-bottom: 0.5rem; }
+    #mainContentPane.cl-view-compact #statsSummary { margin-bottom: 0.5rem; }
+    #mainContentPane.cl-view-compact #statsCards { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    #mainContentPane.cl-view-compact #statsCards .stat-chip { padding: 0.35rem 0.6rem; font-size: 12px; }
+    #mainContentPane.cl-view-compact #recordsSection { width: 100%; min-width: 0; }
+    #mainContentPane.cl-view-compact .cl-table-wrap { width: 100%; max-width: 100%; overflow-x: auto !important; overflow-y: visible; -webkit-overflow-scrolling: touch; }
+    #mainContentPane.cl-view-compact .cl-collapse-content:not(.collapsed) { overflow-x: auto !important; overflow-y: visible; }
+    #mainContentPane.cl-view-compact .cl-table { table-layout: auto; width: 100%; min-width: 1100px; font-size: 11px; }
+    #mainContentPane.cl-view-compact .cl-table th, #mainContentPane.cl-view-compact .cl-table td { padding: 8px 10px; word-break: break-word; white-space: normal; font-size: 11px; min-width: 85px; line-height: 1.3; }
+    #mainContentPane.cl-view-compact .cl-collapse-content { max-height: 3000px; transition: max-height 0.35s ease-out; }
+    #mainContentPane.cl-view-compact .cl-collapse-content.collapsed { max-height: 0 !important; overflow: hidden !important; }
+    .list-collapse-content { max-height: 3000px; transition: max-height 0.35s ease-out; }
+    .list-collapse-content.collapsed { max-height: 0 !important; overflow: hidden !important; }
+    .list-section-header:hover { background: #f4f4f5 !important; }
+    #mainContentPane.cl-view-compact .cl-section-header { cursor: pointer; user-select: none; }
+    #mainContentPane.cl-view-compact .cl-section-header:hover { background: #f8fafc; }
+    #mainContentPane.cl-view-compact #tablesList > div { margin-bottom: 0.5rem; border-radius: 0.75rem; }
+    
+    /* List view tables - scrollable within section only (like Architect Details) */
+    #submissionsView { min-width: 0; }
+    #submissionsView #recordsSection { min-width: 0; overflow: visible; }
+    #submissionsView .list-table-section { min-width: 0; overflow: visible; }
+    #submissionsView .list-table-section .custom-scrollbar { 
+      overflow-x: auto !important; overflow-y: visible; width: 100%; max-width: 100%; 
+      -webkit-overflow-scrolling: touch; display: block; min-width: 0;
+    }
+    #submissionsView table { table-layout: auto; width: 100%; min-width: 1200px; font-size: 11px; }
+    #submissionsView table th, #submissionsView table td { padding: 8px 10px; min-width: 90px; white-space: normal; line-height: 1.3; }
+    #submissionsView table th { font-size: 10px; font-weight: 700; letter-spacing: 0.03em; }
+    #submissionsView .status-badge { font-size: 10px; padding: 4px 10px; }
+    #submissionsView #statsCards .stat-chip { padding: 0.4rem 0.75rem; }
+    
+    .status-badge {
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    
+    .stat-chip {
+      transition: all 0.15s;
+      cursor: pointer;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .stat-chip:hover {
+      border-color: var(--accent);
+    }
+    
+    .stat-chip.active {
+      background: var(--bar) !important;
+      color: #fff !important;
+      border-color: var(--bar) !important;
+    }
+    
+    .table-row:hover {
+      background: #f1f5f9;
+    }
+    
+    .elegant-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .elegant-section-header {
+      background: var(--surface);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .elegant-section-header:hover {
+      background: #f1f5f9;
+    }
+    
+    .tooltip {
+      position: relative;
+    }
+    
+    .tooltip .tooltip-text {
+      visibility: hidden;
+      background-color: #1e293b;
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 8px 12px;
+      position: absolute;
+      z-index: 100;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+    
+    /* Dark mode */
+    body[data-theme="dark"] { background: #0f172a; }
+    body[data-theme="dark"] .page-bg { background: #0f172a; }
+    body[data-theme="dark"] .app-header { background: #020617; }
+    body[data-theme="dark"] .tab-bar { background: #1e293b; border-color: #334155; }
+    body[data-theme="dark"] .nav-item { color: #94a3b8; }
+    body[data-theme="dark"] .nav-item.active { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(14,165,233,0.4); }
+    body[data-theme="dark"] .nav-item:hover:not(.active) { background: #334155; color: #f8fafc; }
+    body[data-theme="dark"] .glass { background: #1e293b; border-color: #334155; }
+    body[data-theme="dark"] .elegant-section { border-color: #334155; }
+    body[data-theme="dark"] .elegant-section-header { background: #334155; }
+    body[data-theme="dark"] .stat-chip { background: #334155; border-color: #475569; color: #94a3b8; }
+    body[data-theme="dark"] .stat-chip.active { background: #0ea5e9 !important; color: #fff !important; }
+    body[data-theme="dark"] .table-row:hover { background: #334155; }
+    body[data-theme="dark"] .col-filter-input { background: transparent; border-color: #475569; color: #f8fafc; }
+    body[data-theme="dark"] #mainContentPane.cl-view-compact #headerSection { background: #1e293b; }
+    body[data-theme="dark"] #mainContentPane.cl-view-compact #clViewStickyBlock { background: #1e293b; }
+    body[data-theme="dark"] input[readonly], body[data-theme="dark"] textarea[readonly] { background: #334155 !important; }
+  </style>
+</head>
+<body class="min-h-screen antialiased" data-theme="light" data-has-home-access="<?= hasHomeAccess ? '1' : '0' ?>" data-requested-page="<?= requestedPage || '' ?>">
+  
+  <div class="fixed inset-0 -z-10 bg-slate-50 page-bg"></div>
+
+  <!-- App Shell: Full-width dark header -->
+  <header class="app-header sticky top-0 z-20 bg-[#0f172a] text-white px-6 py-4 shadow-sm">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="homeBtn" type="button" onclick="goToHome()" class="hidden flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-slate-200 hover:text-white border border-slate-500/50 hover:border-slate-400" title="Return to Home">
+          <i class="fas fa-home text-sm"></i>
+          <span class="text-sm font-medium">Home</span>
+        </button>
+        <div id="homeBtnDivider" class="hidden w-px h-6 bg-slate-600"></div>
+        <div class="w-9 h-9 gradient-bg rounded-lg flex items-center justify-center">
+          <i class="fas fa-cloud text-white text-sm"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight">GDC OneSalesforce</h1>
+          <p class="text-[11px] text-slate-300">Command Center Input Forms</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" id="themeToggle" class="p-2 rounded-lg hover:bg-white/10 transition-colors" title="Toggle theme">
+          <i id="themeIcon" class="fas fa-moon text-slate-300 text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5">
+          <div class="w-1.5 h-1.5 bg-emerald-400 rounded-full pulse-dot"></div>
+          <span id="userEmailBadge" class="text-xs text-slate-200 truncate max-w-[200px]">Detecting user...</span>
+        </div>
+        <button id="authRetryBtn" type="button" onclick="authorizeAppAccess()" class="hidden px-3 py-1.5 rounded-lg border border-amber-400/50 text-xs text-amber-200 hover:bg-amber-400/10 transition-colors">
+          Authorize
+        </button>
+        <button id="testUserBtn" type="button" onclick="openTestUserPrompt()" class="hidden px-3 py-1.5 rounded-lg border border-sky-400/50 text-xs text-sky-200 hover:bg-sky-400/10 transition-colors">
+          Test User
+        </button>
+        <button id="clearTestUserBtn" type="button" onclick="clearTestUserOverride()" class="hidden px-3 py-1.5 rounded-lg border border-violet-400/50 text-xs text-violet-200 hover:bg-violet-400/10 transition-colors">
+          Reset Test
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tab bar: horizontal strip below header -->
+  <div class="tab-bar sticky top-[57px] z-10 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-6">
+      <nav class="flex flex-wrap gap-1 py-2">
+        <div class="flex items-center gap-2 px-2">
+          <label for="formTypeSelect" class="flash-entry-form text-xs font-semibold text-slate-600 uppercase tracking-wide">Entry Form</label>
+          <select id="formTypeSelect" onchange="onFormTypeChange()" class="nav-item rounded-lg text-sm">
+            <option value="">-- Select Entry Form --</option>
+            <option value="evolution">Product Evolution</option>
+            <option value="gaps">Product Gaps</option>
+            <option value="dpp">DPP Program</option>
+            <option value="testing">Alpha/Beta Testing</option>
+            <option value="assets">Productised Asset</option>
+            <option value="demos">Demo&amp;KT</option>
+          </select>
+        </div>
+        <span class="w-px self-stretch bg-slate-200 my-2 mx-1"></span>
+        <button onclick="switchTab('mySubmissions')" id="btn-mySubmissions" class="nav-item secondary-tab-btn rounded-lg text-sm">My Submissions</button>
+        <button onclick="switchTab('clView')" id="btn-clView" class="nav-item secondary-tab-btn cl-view-btn hidden rounded-lg text-sm">Cloud Leader View</button>
+        <button onclick="switchTab('superUser')" id="btn-superUser" class="nav-item secondary-tab-btn hidden rounded-lg text-sm">Super User</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="max-w-[1600px] mx-auto px-6 py-8">
+    <main class="w-full">
+      <div id="mainContentPane" class="glass rounded-lg p-8 lg:p-10 relative min-h-[480px] overflow-visible">
+        
+        <div id="headerSection" class="mb-8 pb-6 border-b border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div id="badge" class="text-[10px] font-semibold text-sky-600 uppercase tracking-wider mb-2">Entry Form</div>
+              <h2 id="viewTitle" class="text-xl font-semibold text-[#0a0a0a]">Product Evolution</h2>
+              <p id="viewDescription" class="text-[#0a0a0a] mt-1 text-sm">Log project evolution and VOC details.</p>
+            </div>
+          </div>
+
+          <div id="entryPrompt" class="hidden py-24 text-center">
+            <div class="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-sm">
+              <i class="fas fa-hand-pointer text-sky-500"></i>
+              <span>Select an Entry Form from the dropdown to make an entry.</span>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form id="activeForm" class="space-y-6">
+            <div id="dynamicInputs" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            
+            <div class="pt-6 flex flex-col sm:flex-row items-center gap-3">
+              <button type="submit" id="submitBtn" class="btn-primary w-full sm:w-auto px-6 py-2.5 text-white text-sm font-medium rounded flex items-center justify-center gap-2">
+                <span>Save Record</span>
+                <i class="fas fa-arrow-right text-xs"></i>
+              </button>
+              <button type="reset" class="w-full sm:w-auto px-6 py-2.5 text-[#0a0a0a] text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center gap-2">
+                <i class="fas fa-undo text-xs"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Submissions View -->
+          <div id="submissionsView" class="hidden fade-in">
+            
+            <!-- Sticky block for CL view: Activity + Filter (headerSection is above, also sticky) -->
+            <div id="clViewStickyBlock">
+              <!-- Stats Summary -->
+              <div id="statsSummary" class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-semibold text-[#0a0a0a]">Activity</h3>
+                  <span id="totalRecordsCount" class="text-xs text-[#0a0a0a]"></span>
+                </div>
+                <div id="statsCards" class="flex flex-wrap gap-2"></div>
+              </div>
+              
+              <!-- Active Filter Indicator -->
+              <div id="filterIndicator" class="hidden mb-4 py-2 px-4 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-between">
+                <span class="text-sm text-[#0a0a0a]">Filtered: <span id="filterName" class="font-medium"></span></span>
+                <button onclick="clearFilter()" class="text-xs text-sky-600 hover:text-sky-700">Clear</button>
+              </div>
+            </div>
+            
+            <!-- Tables by Category - scrolls with page -->
+            <div id="recordsSection" class="space-y-4">
+              <div id="tablesList" class="space-y-4"></div>
+            </div>
+            
+            <div id="noRecords" class="hidden py-20 text-center">
+              <div class="w-14 h-14 rounded-lg bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-inbox text-xl text-[#0a0a0a]"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-[#0a0a0a] mb-2">No records yet</h3>
+              <p class="text-[#0a0a0a] text-sm max-w-sm mx-auto">Create a new entry using the tabs above.</p>
+            </div>
+          </div>
+
+          <!-- Loading Overlay: same compact size as success overlay -->
+          <div id="loading" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/20" onclick="return false"></div>
+            <div class="relative bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 max-w-sm w-full text-center">
+              <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                <div class="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              </div>
+              <p id="loadingText" class="text-sm font-medium text-[#0a0a0a] dark:text-slate-200">Saving...</p>
+            </div>
+          </div>
+
+          <!-- Success Message: compact centered modal -->
+          <div id="successMsg" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/20" onclick="document.getElementById('successMsg').classList.add('hidden')"></div>
+            <div class="relative bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 max-w-sm w-full text-center fade-in">
+              <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-[#0a0a0a] dark:text-white">Saved</h3>
+              <p class="text-[#0a0a0a] dark:text-slate-300 mt-1 text-sm">Your submission has been recorded.</p>
+              <div id="successEmailBox" class="mt-2 text-xs text-slate-500 dark:text-slate-400"></div>
+              <div class="mt-5 flex gap-2 justify-center">
+                <button onclick="switchTab('mySubmissions'); document.getElementById('successMsg').classList.add('hidden')" class="btn-primary px-4 py-2 text-white text-sm font-medium rounded-lg flex items-center gap-2">
+                  <i class="fas fa-list text-xs"></i>
+                  My Submissions
+                </button>
+                <button onclick="resetView(); document.getElementById('successMsg').classList.add('hidden')" class="px-4 py-2 text-[#0a0a0a] dark:text-white text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
+                  <i class="fas fa-plus text-xs"></i>
+                  Add another
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="py-8 text-center">
+      <p class="text-xs text-[#0a0a0a]">GDC OneSalesforce</p>
+    </footer>
+  </div>
+
+  <!-- Home overlay: loads home.html content in a same-origin iframe on top of the forms page -->
+  <div id="homeOverlay" class="hidden" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#f8fafc;">
+    <div id="homeLoading" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+      <div style="text-align:center;">
+        <div style="width:40px;height:40px;border:3px solid #e2e8f0;border-top-color:#0ea5e9;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px;"></div>
+        <p style="color:#64748b;font-size:14px;">Loading home...</p>
+      </div>
+    </div>
+    <iframe id="homeIframe" style="width:100%;height:100%;border:none;display:none;"></iframe>
+  </div>
+  <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+
+  <script>
+    var homeContentCache = null;
+    var homeContentRequestInFlight = false;
+    var homeContentWaiters = [];
+    var ACCESS_CACHE_KEY = 'gdc-onesf-access-state-v1';
+    var ROUTE_INTENT_KEY = 'gdc-onesf-route-intent';
+    var userHasHomeAccess = document.body.getAttribute('data-has-home-access') === '1';
+    var initialRequestedPage = (document.body.getAttribute('data-requested-page') || '').toLowerCase();
+    var initialHomeRouteHandled = false;
+    var accessRefreshInFlight = false;
+    var currentAccessState = {
+      hasAccess: false,
+      hasHomeAccess: userHasHomeAccess,
+      canViewCl: false,
+      canApproveCl: false,
+      canEditCl: false,
+      isCloudLeader: false,
+      isClAssociate: false,
+      isSuperUser: false,
+      allowedClouds: [],
+      actualEmail: '',
+      canImpersonate: false,
+      impersonationEmail: '',
+      isImpersonating: false
+    };
+
+    function debounce(fn, wait) {
+      var timer = null;
+      return function() {
+        var args = arguments;
+        var ctx = this;
+        clearTimeout(timer);
+        timer = setTimeout(function() {
+          fn.apply(ctx, args);
+        }, wait || 0);
+      };
+    }
+
+    function scheduleHomePreload() {
+      if (!userHasHomeAccess) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(function() {
+          preloadHomeContent();
+        }, { timeout: 1500 });
+      } else {
+        setTimeout(preloadHomeContent, 800);
+      }
+    }
+
+    function updateUserBadge(email) {
+      const badge = document.getElementById('userEmailBadge');
+      const authBtn = document.getElementById('authRetryBtn');
+      if (!badge) return;
+      badge.classList.remove('text-amber-600');
+      badge.title = '';
+      var displayEmail = email;
+      if (currentAccessState && currentAccessState.isImpersonating && currentAccessState.email) {
+        displayEmail = 'Testing as: ' + currentAccessState.email;
+        badge.title = 'Actual user: ' + (currentAccessState.actualEmail || 'unknown');
+      }
+      badge.innerText = displayEmail;
+      if (authBtn) authBtn.classList.add('hidden');
+      if (email === "anonymous") {
+        badge.classList.add('text-amber-600');
+        badge.title = "Execute as: User accessing the web app. Re-authorize if needed.";
+        badge.innerText = "User not identified — check deployment settings";
+      }
+    }
+
+    function setAuthorizePromptVisible(isVisible, message) {
+      const badge = document.getElementById('userEmailBadge');
+      const authBtn = document.getElementById('authRetryBtn');
+      if (badge && message) {
+        badge.classList.add('text-amber-600');
+        badge.innerText = message;
+      }
+      if (authBtn) authBtn.classList.toggle('hidden', !isVisible);
+    }
+
+    function authorizeAppAccess() {
+      setAuthorizePromptVisible(false);
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        setAuthorizePromptVisible(true, 'Google Apps Script is unavailable in this session');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function() {
+          window.location.reload();
+        })
+        .withFailureHandler(function() {
+          setAuthorizePromptVisible(true, 'Authorization is still required — please allow access and retry');
+        })
+        .manualAuthorize();
+    }
+
+    function requestBootPayload(attempt) {
+      attempt = attempt || 0;
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        setAuthorizePromptVisible(true, 'Google Apps Script is unavailable in this session');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(boot) {
+          boot = boot || {};
+          applyAccessState(boot);
+          if (boot.hasHomeAccess) {
+            autoOpenHomeOnLanding();
+            scheduleHomePreload();
+          }
+        })
+        .withFailureHandler(function() {
+          if (attempt < 1) {
+            window.setTimeout(function() { requestBootPayload(attempt + 1); }, 900);
+            return;
+          }
+          setAuthorizePromptVisible(true, 'Sign in required — authorize the app to continue');
+        })
+        .getBootPayload();
+    }
+
+    function seedAccessFromCache() {
+      try {
+        var raw = localStorage.getItem(ACCESS_CACHE_KEY);
+        if (!raw) return;
+        var cached = JSON.parse(raw);
+        if (!cached || typeof cached !== 'object') return;
+        applyAccessState(cached);
+      } catch (e) {}
+    }
+
+    function applyAccessState(result) {
+      result = result || {};
+      currentAccessState = {
+        hasAccess: !!result.hasAccess,
+        hasHomeAccess: result.hasHomeAccess !== false,
+        canViewCl: !!(result.canViewCl || result.hasAccess),
+        canApproveCl: !!result.canApproveCl,
+        canEditCl: !!result.canEditCl,
+        isCloudLeader: !!result.isCloudLeader,
+        isClAssociate: !!result.isClAssociate,
+        isSuperUser: !!result.isSuperUser,
+        allowedClouds: Array.isArray(result.allowedClouds) ? result.allowedClouds.slice() : [],
+        actualEmail: String(result.actualEmail || '').toLowerCase(),
+        canImpersonate: !!result.canImpersonate,
+        impersonationEmail: String(result.impersonationEmail || '').toLowerCase(),
+        isImpersonating: !!result.isImpersonating,
+        email: String(result.email || '').toLowerCase()
+      };
+      userHasCLAccess = currentAccessState.canViewCl;
+      userHasHomeAccess = currentAccessState.hasHomeAccess;
+
+      var clBtn = document.getElementById('btn-clView');
+      if (clBtn) clBtn.classList.toggle('hidden', !userHasCLAccess);
+
+      var superBtn = document.getElementById('btn-superUser');
+      if (superBtn) superBtn.classList.toggle('hidden', !currentAccessState.isSuperUser);
+
+      var testBtn = document.getElementById('testUserBtn');
+      if (testBtn) testBtn.classList.toggle('hidden', !currentAccessState.canImpersonate);
+
+      var clearTestBtn = document.getElementById('clearTestUserBtn');
+      if (clearTestBtn) clearTestBtn.classList.toggle('hidden', !(currentAccessState.canImpersonate && currentAccessState.isImpersonating));
+
+      var homeBtn = document.getElementById('homeBtn');
+      var homeDivider = document.getElementById('homeBtnDivider');
+      if (homeBtn) homeBtn.classList.toggle('hidden', !userHasHomeAccess);
+      if (homeDivider) homeDivider.classList.toggle('hidden', !userHasHomeAccess);
+
+      updateUserBadge(currentAccessState.email || 'anonymous');
+
+      try {
+        var cachedState = {};
+        for (var key in currentAccessState) {
+          if (Object.prototype.hasOwnProperty.call(currentAccessState, key)) {
+            cachedState[key] = currentAccessState[key];
+          }
+        }
+        cachedState.updatedAt = Date.now();
+        localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify(cachedState));
+      } catch (e) {}
+
+      submissionsCache.cl = null;
+      submissionsCache.superUser = null;
+
+      if (!userHasHomeAccess) {
+        homeContentCache = null;
+        homeContentWaiters = [];
+        var overlay = document.getElementById('homeOverlay');
+        if (overlay) overlay.classList.add('hidden');
+      }
+    }
+
+    function openTestUserPrompt() {
+      if (!currentAccessState.canImpersonate) return;
+      var currentValue = currentAccessState.impersonationEmail || '';
+      var email = window.prompt('Enter the email to test as. Leave blank to cancel.', currentValue);
+      if (email == null) return;
+      email = String(email || '').trim().toLowerCase();
+      if (!email) return;
+      google.script.run
+        .withSuccessHandler(function() {
+          navigateAfterTestUserChange();
+        })
+        .withFailureHandler(function(err) {
+          alert('Unable to switch test user: ' + ((err && err.message) || err || 'Unknown error'));
+        })
+        .setTestingIdentityOverride(email);
+    }
+
+    function clearTestUserOverride() {
+      if (!currentAccessState.canImpersonate) return;
+      google.script.run
+        .withSuccessHandler(function() {
+          navigateAfterTestUserChange();
+        })
+        .withFailureHandler(function(err) {
+          alert('Unable to clear test user: ' + ((err && err.message) || err || 'Unknown error'));
+        })
+        .clearTestingIdentityOverride();
+    }
+
+    function navigateAfterTestUserChange() {
+      try { localStorage.removeItem(ACCESS_CACHE_KEY); } catch (e) {}
+      homeContentCache = null;
+      homeContentRequestInFlight = false;
+      homeContentWaiters = [];
+      initialHomeRouteHandled = false;
+      try { window.sessionStorage.removeItem(ROUTE_INTENT_KEY); } catch (e) {}
+
+      var overlay = document.getElementById('homeOverlay');
+      var iframe = document.getElementById('homeIframe');
+      var loading = document.getElementById('homeLoading');
+      if (iframe) {
+        iframe.onload = null;
+        iframe.srcdoc = '';
+        iframe.style.display = 'none';
+      }
+      if (loading) loading.style.display = 'flex';
+      if (overlay) overlay.classList.add('hidden');
+
+      var baseUrl = window.location.href.split('#')[0].split('?')[0];
+      window.location.assign(baseUrl + '?testuser=' + Date.now());
+    }
+
+    function preloadHomeContent() {
+      if (!userHasHomeAccess) return;
+      if (homeContentCache) return;
+      if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+      if (homeContentRequestInFlight) return;
+
+      homeContentRequestInFlight = true;
+      google.script.run
+        .withSuccessHandler(function(html) {
+          homeContentRequestInFlight = false;
+          homeContentCache = html || '';
+          var waiters = homeContentWaiters.slice();
+          homeContentWaiters = [];
+          waiters.forEach(function(fn) { try { fn(homeContentCache); } catch (e) {} });
+        })
+        .withFailureHandler(function() {
+          homeContentRequestInFlight = false;
+          var waiters = homeContentWaiters.slice();
+          homeContentWaiters = [];
+          waiters.forEach(function(fn) { try { fn(''); } catch (e) {} });
+        })
+        .getHomePageContent();
+    }
+
+    function refreshAccessState(done) {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        if (done) done(currentAccessState);
+        return;
+      }
+      if (accessRefreshInFlight) {
+        if (done) done(currentAccessState);
+        return;
+      }
+      accessRefreshInFlight = true;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          accessRefreshInFlight = false;
+          applyAccessState(result);
+          if (done) done(result || {});
+        })
+        .withFailureHandler(function() {
+          accessRefreshInFlight = false;
+          if (done) done(currentAccessState);
+        })
+        .getCLAccess();
+    }
+
+    function getAllowedCloudSummary() {
+      if (currentAccessState.isSuperUser) return 'all clouds';
+      if (!currentAccessState.allowedClouds || !currentAccessState.allowedClouds.length) return 'no assigned clouds';
+      return currentAccessState.allowedClouds.join(', ');
+    }
+
+    function exportCategoryClRecords(categoryName) {
+      if (!currentAccessState.canViewCl) {
+        alert('Cloud Leader View export is not available for your user.');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success && res.csv) {
+            const blob = new Blob(['\uFEFF' + res.csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = res.filename || ((categoryName || 'export').replace(/\s+/g, '_') + '.csv');
+            a.click();
+            setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+            return;
+          }
+          alert((res && res.message) || 'Export failed.');
+        })
+        .withFailureHandler(function(err) {
+          alert('Export failed: ' + (err && err.message ? err.message : err));
+        })
+        .exportClCategoryCsv(categoryName);
+    }
+
+    function refreshAccessAndCurrentView() {
+      refreshAccessState(function(access) {
+        access = access || {};
+        if (currentTab === 'clView') {
+          if (access.hasAccess) {
+            loadCLViewData();
+          } else {
+            showEntryPrompt();
+          }
+          return;
+        }
+        if (currentTab === 'superUser') {
+          if (access.isSuperUser) {
+            loadSuperUserData();
+          } else {
+            showEntryPrompt();
+          }
+          return;
+        }
+      });
+    }
+
+    function goToHome() {
+      refreshAccessState(function(access) {
+        if (!access || !access.hasHomeAccess) {
+          alert('Home access is currently not available for your user.');
+          return;
+        }
+        var overlay = document.getElementById('homeOverlay');
+        var iframe = document.getElementById('homeIframe');
+        var loading = document.getElementById('homeLoading');
+        overlay.classList.remove('hidden');
+
+        loading.style.display = 'flex';
+        iframe.style.display = 'none';
+
+        var renderHome = function(html) {
+          if (!html) {
+            overlay.classList.add('hidden');
+            iframe.style.display = 'none';
+            loading.style.display = 'none';
+            alert('Unable to load Home right now. Please try again.');
+            return;
+          }
+          iframe.srcdoc = html;
+          iframe.onload = function() {
+            loading.style.display = 'none';
+            iframe.style.display = 'block';
+          };
+        };
+
+        if (homeContentCache) {
+          renderHome(homeContentCache);
+          return;
+        }
+
+        homeContentWaiters.push(renderHome);
+        preloadHomeContent();
+      });
+    }
+
+    function autoOpenHomeOnLanding() {
+      if (initialHomeRouteHandled) return;
+      var routeIntent = '';
+      try {
+        routeIntent = String(window.sessionStorage.getItem(ROUTE_INTENT_KEY) || '').toLowerCase();
+        if (routeIntent) window.sessionStorage.removeItem(ROUTE_INTENT_KEY);
+      } catch (storageError) {}
+      var explicitFormsRoute = initialRequestedPage === 'forms' || initialRequestedPage === 'new';
+      if (explicitFormsRoute && routeIntent === 'forms') return;
+      initialHomeRouteHandled = true;
+      goToHome();
+    }
+
+    function showFormsView(options) {
+      var overlay = document.getElementById('homeOverlay');
+      var iframe = document.getElementById('homeIframe');
+      var loading = document.getElementById('homeLoading');
+      var loadingText = loading ? loading.querySelector('p') : null;
+      var showLoader = !!(options && options.showLoader);
+
+      if (showLoader && overlay && loading && iframe) {
+        overlay.classList.remove('hidden');
+        loading.style.display = 'flex';
+        iframe.style.display = 'none';
+        if (loadingText) loadingText.innerText = 'Opening forms...';
+        setTimeout(function() {
+          overlay.classList.add('hidden');
+          if (loadingText) loadingText.innerText = 'Loading home...';
+          refreshAccessState();
+        }, 350);
+        return;
+      }
+
+      if (overlay) overlay.classList.add('hidden');
+      if (loadingText) loadingText.innerText = 'Loading home...';
+      refreshAccessState();
+    }
+
+    /** Bridge for home iframe: fetches Product Evolution stats via parent's google.script.run */
+    function fetchProductEvolutionStats(successCallback, failureCallback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(successCallback || function(){})
+          .withFailureHandler(failureCallback || function(){})
+          .getProductEvolutionStats();
+      } else if (failureCallback) failureCallback();
+    }
+
+    /** Bridge for home iframe: fetches Productised Asset count via parent's google.script.run */
+    function fetchProductisedAssetCount(successCallback, failureCallback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(successCallback || function(){})
+          .withFailureHandler(failureCallback || function(){})
+          .getProductisedAssetCount();
+      } else if (failureCallback) failureCallback();
+    }
+
+    /** Bridge for home iframe: fetches Engineering Hub cloud stats via parent's google.script.run */
+    function fetchEngineeringHubStats(successCallback, failureCallback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(successCallback || function(){})
+          .withFailureHandler(failureCallback || function(){})
+          .getEngineeringHubStats();
+      } else if (failureCallback) failureCallback();
+    }
+
+    /** Bridge for home iframe: fetches Beta & DPP stats via parent's google.script.run */
+    function fetchBetaDPPStats(successCallback, failureCallback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(successCallback || function(){})
+          .withFailureHandler(failureCallback || function(){})
+          .getBetaDPPStats();
+      } else if (failureCallback) failureCallback();
+    }
+
+    /** Bridge for home iframe: fetches Events sheet rows via parent's google.script.run */
+    function fetchEventsSheetRows(successCallback, failureCallback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(successCallback || function(){})
+          .withFailureHandler(failureCallback || function(){})
+          .getSheetRows('Events');
+      } else if (failureCallback) failureCallback();
+    }
+
+    const CONFIG = {
+      evolution: {
+        title: "Product Evolution",
+        desc: "Log project evolution and VOC details.",
+        icon: "chart-line",
+        color: "blue",
+        gradient: "from-blue-500 to-cyan-400",
+        headers: ["Customer Name", "Submitted by", "Region", "Cloud", "Subvertical", "VOC Record Date", "Status", "Type", "Interim Status", "Comments", "Outcome", "Approved by CL"],
+        fields: [
+          { label: "Customer Name", name: "customername", type: "text", required: true, icon: "building" },
+          { label: "Region", name: "region", type: "select", options: ["- Select Region -", "North America", "EMEA", "APAC", "LATAM", "Global"], icon: "globe" },
+          { label: "Cloud", name: "cloud", type: "text", icon: "cloud" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "VOC Record Date", name: "vocrecorddate", type: "date", icon: "calendar" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "Planned in upcoming release", "Backlog", "Future release", "Closed", "Rejected", "Resolved", "Resolved (Patch)", "Approved", "Closed -Delivered", "Delivered", "Delivered Custom Solution", "Limitation", "No Plans to Implement"], icon: "tasks" },
+          { label: "Type", name: "type", type: "select", options: ["- Select Type -", "VOC", "Product Improvement", "Product Enhancement", "Feature Request", "Limitation", "Other"], icon: "tag" },
+          { label: "Interim Status", name: "interimstatus", type: "select", options: ["- Select Interim Status -", "In Progress", "New", "More Information Required", "Under Review", "On Roadmap", "Backlog", "Need Info", "Open", "Workaround", "Investigating", "Follow-up Required", "Product Build in Progress", "Not planned"], icon: "clock" },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      gaps: {
+        title: "Product Gaps",
+        desc: "Identify missing features and functionality gaps.",
+        icon: "puzzle-piece",
+        color: "amber",
+        gradient: "from-amber-500 to-orange-400",
+        headers: ["Customer Name", "Submitted by", "Region", "Cloud", "Subvertical", "Release Type", "Status", "Product Owner", "GUS Reference", "Product gap Type", "Outcome", "Comments", "Approved by CL"],
+        fields: [
+          { label: "Customer Name", name: "customername", type: "text", required: true, icon: "building" },
+          { label: "Region", name: "region", type: "select", options: ["- Select Region -", "North America", "EMEA", "APAC", "LATAM", "Global"], icon: "globe" },
+          { label: "Cloud", name: "cloud", type: "text", required: true, icon: "cloud" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "Release Type", name: "releasetype", type: "select", required: true, options: ["- Select Release Type -", "Release", "Patch", "Work-around"], icon: "tag" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "New", "Open", "In-progress", "Closed"], icon: "tasks" },
+          { label: "Product Owner", name: "productowner", type: "text", icon: "user-tie" },
+          { label: "GUS Reference", name: "gusreference", type: "text", icon: "link" },
+          { label: "Product gap Type", name: "productgaptype", type: "select", required: true, options: ["- Select Product gap Type -", "Configuration Gap", "Feature Gap", "Documentation Gap", "Product bug"], icon: "puzzle-piece" },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      dpp: {
+        title: "DPP Program",
+        desc: "Design Partner Program - Manage design partner interactions.",
+        icon: "handshake",
+        color: "emerald",
+        gradient: "from-emerald-500 to-teal-400",
+        headers: ["Customer Name", "Submitted by", "Region", "Cloud", "Subvertical", "Status", "Overall Effort", "Outcome", "Comments", "Approved by CL"],
+        fields: [
+          { label: "Customer Name", name: "customername", type: "text", required: true, icon: "building" },
+          { label: "Region", name: "region", type: "select", options: ["- Select Region -", "North America", "EMEA", "APAC", "LATAM", "Global"], icon: "globe" },
+          { label: "Cloud", name: "cloud", type: "text", required: true, icon: "cloud" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "New", "Open", "In-progress", "Closed"], icon: "tasks" },
+          { label: "Overall Effort", name: "overalleffort", type: "select", required: true, options: ["- Select Effort -", "Low", "Medium", "High"], icon: "weight-hanging" },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      testing: {
+        title: "Alpha/Beta Testing",
+        desc: "Track testing feedback and status.",
+        icon: "flask",
+        color: "violet",
+        gradient: "from-violet-500 to-purple-400",
+        headers: ["Submitted by", "Region", "Cloud", "Subvertical", "Status", "Qualitative & Quantitative", "Outcome", "Product Development Stage", "Comments", "Approved by CL"],
+        fields: [
+          { label: "Region", name: "region", type: "select", options: ["- Select Region -", "North America", "EMEA", "APAC", "LATAM", "Global"], icon: "globe" },
+          { label: "Cloud", name: "cloud", type: "text", required: true, icon: "cloud" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "New", "Open", "In-progress", "Closed"], icon: "tasks" },
+          { label: "Qualitative & Quantitative", name: "qualitativequantitative", type: "textarea", required: true, icon: "chart-bar", colSpan: true, helptext: "Input Description with qualitative outcome and measurable outcomes here" },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Product Development Stage", name: "productdevelopmentstage", type: "text", required: true, icon: "flask" },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      assets: {
+        title: "Productised Asset",
+        desc: "Manage assets for productization.",
+        icon: "cubes",
+        color: "rose",
+        gradient: "from-rose-500 to-pink-400",
+        headers: ["Customer Name", "Submitted by", "Cloud", "Subvertical", "Status", "Requested By", "Outcome", "Comments", "Approved by CL"],
+        fields: [
+          { label: "Customer Name", name: "customername", type: "text", required: true, icon: "building" },
+          { label: "Cloud", name: "cloud", type: "text", required: true, icon: "cloud" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "New", "Open", "In-progress", "Closed"], icon: "tasks" },
+          { label: "Requested By", name: "requestedby", type: "select", required: true, options: ["- Select Requested By -", "Product/Engineering Team", "Customer Team", "GDC Team"], icon: "user" },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      demos: {
+        title: "Demo&KT",
+        desc: "Track demonstration and knowledge transfer sessions.",
+        icon: "play-circle",
+        color: "sky",
+        gradient: "from-sky-500 to-blue-400",
+        headers: ["Customer Name", "Submitted by", "Subvertical", "Cloud", "Status", "Outcome", "Comments", "Approved by CL"],
+        fields: [
+          { label: "Customer Name", name: "customername", type: "text", required: true, icon: "building" },
+          { label: "Subvertical", name: "subvertical", type: "text", icon: "layer-group" },
+          { label: "Cloud", name: "cloud", type: "text", required: true, icon: "cloud" },
+          { label: "Status", name: "status", type: "select", required: true, options: ["- Select Status -", "New", "Open", "In-progress", "Closed"], icon: "tasks" },
+          { label: "Outcome", name: "outcome", type: "textarea", required: true, icon: "flag-checkered", colSpan: true },
+          { label: "Comments", name: "comments", type: "textarea", icon: "comment", colSpan: true },
+          { label: "Approved by CL", name: "approvedbycl", type: "text", icon: "user-check", readOnly: true }
+        ]
+      },
+      mySubmissions: {
+        title: "My Submissions",
+        desc: "View all records you have contributed across categories.",
+        icon: "user-circle",
+        color: "indigo",
+        badge: "History"
+      },
+      clView: {
+        title: "Cloud Leader View",
+        desc: "View all submissions across all categories (CL access only).",
+        icon: "users-cog",
+        color: "amber",
+        badge: "CL Dashboard"
+      },
+      superUser: {
+        title: "Super User",
+        desc: "Manage Access Control values and permissions.",
+        icon: "shield-alt",
+        color: "slate",
+        badge: "Admin"
+      }
+    };
+
+    const CATEGORY_CONFIG = {
+      'Product Evolution': { color: 'blue', gradient: 'from-blue-500 to-cyan-400', icon: 'chart-line', bgLight: 'bg-blue-50', textColor: 'text-blue-600' },
+      'Product Gaps': { color: 'amber', gradient: 'from-amber-500 to-orange-400', icon: 'puzzle-piece', bgLight: 'bg-amber-50', textColor: 'text-amber-600' },
+      'DPP Program': { color: 'emerald', gradient: 'from-emerald-500 to-teal-400', icon: 'handshake', bgLight: 'bg-emerald-50', textColor: 'text-emerald-600' },
+      'Alpha/Beta Testing': { color: 'violet', gradient: 'from-violet-500 to-purple-400', icon: 'flask', bgLight: 'bg-violet-50', textColor: 'text-violet-600' },
+      'Productised Asset': { color: 'rose', gradient: 'from-rose-500 to-pink-400', icon: 'cubes', bgLight: 'bg-rose-50', textColor: 'text-rose-600' },
+      'Demo&KT': { color: 'sky', gradient: 'from-sky-500 to-blue-400', icon: 'play-circle', bgLight: 'bg-sky-50', textColor: 'text-sky-600' }
+    };
+
+    const TAB_TO_SHEET = {
+      evolution: 'Product Evolution',
+      gaps: 'Product Gaps',
+      dpp: 'DPP Program',
+      testing: 'Alpha/Beta Testing',
+      assets: 'Productised Asset',
+      demos: 'Demo&KT'
+    };
+
+    const FORM_SCHEMA_CACHE = {};
+    const ENTRY_FORM_TABS = ['evolution', 'gaps', 'dpp', 'testing', 'assets', 'demos'];
+    function onFormTypeChange() {
+      if (tabSwitchLoading) return;
+      const sel = document.getElementById('formTypeSelect');
+      if (!sel || !sel.value) {
+        showEntryPrompt();
+        return;
+      }
+      switchTab(sel.value);
+    }
+
+    function showEntryPrompt() {
+      currentTab = '';
+      const form = document.getElementById('activeForm');
+      const submissions = document.getElementById('submissionsView');
+      const prompt = document.getElementById('entryPrompt');
+      if (form) form.classList.add('hidden');
+      if (submissions) submissions.classList.add('hidden');
+      if (prompt) prompt.classList.remove('hidden');
+      document.getElementById('mainContentPane').classList.remove('cl-view-compact');
+      document.querySelectorAll('.secondary-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('viewTitle').innerText = 'Select Entry Form';
+      document.getElementById('viewDescription').innerText = 'Choose a form type from the dropdown to load and submit a new record.';
+      document.getElementById('badge').innerHTML = 'Entry Form';
+    }
+
+
+    const SELECT_OPTIONS_BY_KEY = {
+      region: ["- Select Region -", "North America", "EMEA", "APAC", "LATAM", "Global"],
+      status: ["- Select Status -", "Planned in upcoming release", "Backlog", "Future release", "Closed", "Rejected", "Resolved", "Resolved (Patch)", "Approved", "Closed -Delivered", "Delivered", "Delivered Custom Solution", "Limitation", "No Plans to Implement", "New", "Open", "In-progress", "In Progress"],
+      type: ["- Select Type -", "VOC", "Product Improvement", "Product Enhancement", "Feature Request", "Limitation", "Other"],
+      interimstatus: ["- Select Interim Status -", "In Progress", "New", "More Information Required", "Under Review", "On Roadmap", "Backlog", "Need Info", "Open", "Workaround", "Investigating", "Follow-up Required", "Product Build in Progress", "Not planned"],
+      releasetype: ["- Select Release Type -", "Release", "Patch", "Work-around"],
+      productgaptype: ["- Select Product gap Type -", "Configuration Gap", "Feature Gap", "Documentation Gap", "Product bug"],
+      overalleffort: ["- Select Effort -", "Low", "Medium", "High"],
+      requestedby: ["- Select Requested By -", "Product/Engineering Team", "Customer Team", "GDC Team"]
+    };
+
+    const FIELD_OVERRIDES_BY_KEY = {
+      customername: { icon: 'building' },
+      region: { icon: 'globe', type: 'select' },
+      cloud: { icon: 'cloud' },
+      subvertical: { icon: 'layer-group' },
+      vocrecorddate: { icon: 'calendar', type: 'date' },
+      status: { icon: 'tasks', type: 'select' },
+      type: { icon: 'tag', type: 'select' },
+      interimstatus: { icon: 'clock', type: 'select' },
+      releasetype: { icon: 'tag', type: 'select' },
+      productowner: { icon: 'user-tie' },
+      gusreference: { icon: 'link' },
+      productgaptype: { icon: 'puzzle-piece', type: 'select' },
+      overalleffort: { icon: 'weight-hanging', type: 'select' },
+      requestedby: { icon: 'user', type: 'select' },
+      qualitativequantitative: { icon: 'chart-bar', type: 'textarea', colSpan: true, helptext: 'Input Description with qualitative outcome and measurable outcomes here' },
+      productdevelopmentstage: { icon: 'flask' },
+      comments: { icon: 'comment', type: 'textarea', colSpan: true },
+      outcome: { icon: 'flag-checkered', type: 'textarea', colSpan: true },
+      approvedbycl: { icon: 'user-check', readOnly: true }
+    };
+
+    let currentTab = '';
+    let superUserAutoEditRowIndex = null;
+    let allSubmissions = [];
+    let submissionsCache = { my: null, cl: null, superUser: null };
+    let submissionRequestState = { my: false, cl: false, superUser: false };
+    let currentFilter = 'all';
+    let userHasCLAccess = false;
+    let tabSwitchLoading = false;
+
+    function setTabSwitchLoading(isLoading) {
+      tabSwitchLoading = !!isLoading;
+      const formTypeSelect = document.getElementById('formTypeSelect');
+      if (formTypeSelect) formTypeSelect.disabled = tabSwitchLoading;
+      document.querySelectorAll('.secondary-tab-btn').forEach(btn => {
+        btn.disabled = tabSwitchLoading;
+        btn.classList.toggle('opacity-60', tabSwitchLoading);
+        btn.classList.toggle('cursor-not-allowed', tabSwitchLoading);
+      });
+    }
+
+    function normalizeHeaderKeyClient(header) {
+      return String(header || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    }
+
+    function isRequiredHeaderClient(header) {
+      return /\*/.test(String(header || ''));
+    }
+
+    function getDisplayHeaderClient(header) {
+      return String(header || '').replace(/\*/g, '').trim();
+    }
+
+    function getSheetNameForTab(tab) {
+      return TAB_TO_SHEET[tab] || (CONFIG[tab] && CONFIG[tab].title) || '';
+    }
+
+    function getFallbackSchema(tab) {
+      const cfg = CONFIG[tab] || {};
+      const headers = (cfg.headers || []).slice();
+      return {
+        success: true,
+        category: getSheetNameForTab(tab),
+        headers: headers,
+        requiredFields: []
+      };
+    }
+
+    function getFormSchemaForTab(tab, forceRefresh, callback) {
+      const sheetName = getSheetNameForTab(tab);
+      if (!sheetName) {
+        callback(getFallbackSchema(tab));
+        return;
+      }
+      if (!forceRefresh && FORM_SCHEMA_CACHE[tab]) {
+        callback(FORM_SCHEMA_CACHE[tab]);
+        return;
+      }
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        const fallback = getFallbackSchema(tab);
+        FORM_SCHEMA_CACHE[tab] = fallback;
+        callback(fallback);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(schema) {
+          const safe = schema && schema.headers ? schema : getFallbackSchema(tab);
+          FORM_SCHEMA_CACHE[tab] = safe;
+          callback(safe);
+        })
+        .withFailureHandler(function() {
+          const fallback = getFallbackSchema(tab);
+          FORM_SCHEMA_CACHE[tab] = fallback;
+          callback(fallback);
+        })
+        .getFormSchema(sheetName);
+    }
+
+    function preloadFormSchemas() {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+      google.script.run
+        .withSuccessHandler(function(allSchemas) {
+          if (!allSchemas || typeof allSchemas !== 'object') return;
+          Object.keys(TAB_TO_SHEET).forEach(function(tabKey) {
+            var sheet = TAB_TO_SHEET[tabKey];
+            var schema = allSchemas[sheet];
+            if (schema && schema.headers) {
+              FORM_SCHEMA_CACHE[tabKey] = schema;
+            }
+          });
+        })
+        .withFailureHandler(function() {})
+        .getAllFormSchemas();
+    }
+
+    function createFieldFromHeader(header, requiredKeys) {
+      const key = normalizeHeaderKeyClient(header);
+      const displayHeader = getDisplayHeaderClient(header);
+      const lowerHeader = displayHeader.toLowerCase();
+
+      if (key === 'timestamp' || key === 'submittedby') return null;
+
+      const override = FIELD_OVERRIDES_BY_KEY[key] || {};
+      let type = override.type || 'text';
+      if (!override.type && lowerHeader.indexOf('date') >= 0) type = 'date';
+      if (!override.type && (key === 'comments' || key === 'outcome')) type = 'textarea';
+
+      const required = (requiredKeys.indexOf(key) >= 0) || isRequiredHeaderClient(header);
+      const readOnly = !!override.readOnly;
+      const options = SELECT_OPTIONS_BY_KEY[key] ? SELECT_OPTIONS_BY_KEY[key].slice() : null;
+
+      return {
+        label: displayHeader,
+        name: key,
+        type: options ? 'select' : type,
+        options: options,
+        required: required,
+        readOnly: readOnly,
+        colSpan: !!override.colSpan,
+        helptext: override.helptext || '',
+        icon: override.icon || 'circle'
+      };
+    }
+
+    function renderTabContent(tab) {
+      currentTab = tab;
+      resetView();
+
+      document.querySelectorAll('.secondary-tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (tab === 'mySubmissions' || tab === 'clView' || tab === 'superUser') {
+        const activeBtn = document.getElementById('btn-' + tab);
+        if (activeBtn) activeBtn.classList.add('active');
+      }
+
+      const formTypeSelect = document.getElementById('formTypeSelect');
+      if (formTypeSelect && ENTRY_FORM_TABS.indexOf(tab) >= 0) {
+        formTypeSelect.value = tab;
+      }
+
+      const cfg = CONFIG[tab];
+      document.getElementById('viewTitle').innerText = cfg.title;
+      document.getElementById('viewDescription').innerText = cfg.desc;
+
+      const badgeEl = document.getElementById('badge');
+      badgeEl.innerHTML = cfg.badge || 'Entry Form';
+
+      if (tab === 'mySubmissions') {
+        document.getElementById('activeForm').classList.add('hidden');
+        document.getElementById('submissionsView').classList.remove('hidden');
+        document.getElementById('entryPrompt').classList.add('hidden');
+        document.getElementById('mainContentPane').classList.remove('cl-view-compact');
+        loadUserSubmissions();
+      } else if (tab === 'clView') {
+        document.getElementById('viewDescription').innerText = currentAccessState.isSuperUser
+          ? 'Review, edit, approve, and export records across all clouds.'
+          : 'Review and manage records for: ' + getAllowedCloudSummary() + '.';
+        document.getElementById('activeForm').classList.add('hidden');
+        document.getElementById('submissionsView').classList.remove('hidden');
+        document.getElementById('entryPrompt').classList.add('hidden');
+        document.getElementById('mainContentPane').classList.add('cl-view-compact');
+        loadCLViewData();
+      } else if (tab === 'superUser') {
+        document.getElementById('viewDescription').innerText = 'View and edit Access Control values directly.';
+        document.getElementById('activeForm').classList.add('hidden');
+        document.getElementById('submissionsView').classList.remove('hidden');
+        document.getElementById('entryPrompt').classList.add('hidden');
+        document.getElementById('mainContentPane').classList.remove('cl-view-compact');
+        loadSuperUserData();
+      } else {
+        document.getElementById('activeForm').classList.remove('hidden');
+        document.getElementById('submissionsView').classList.add('hidden');
+        document.getElementById('entryPrompt').classList.add('hidden');
+        document.getElementById('mainContentPane').classList.remove('cl-view-compact');
+        buildForm(tab);
+        loadSuggestionsForForm(tab);
+      }
+      updateClViewActions();
+    }
+
+    function switchTab(tab) {
+      if (tabSwitchLoading) return;
+      setTabSwitchLoading(true);
+      if (tab === 'clView') {
+        refreshAccessState(function(access) {
+          if (!(access && access.hasAccess)) {
+            setTabSwitchLoading(false);
+            alert('Cloud Leader View access is not available for your user.');
+            showEntryPrompt();
+            return;
+          }
+          renderTabContent(tab);
+        });
+        return;
+      }
+      if (tab === 'superUser') {
+        refreshAccessState(function(access) {
+          if (!(access && access.isSuperUser)) {
+            setTabSwitchLoading(false);
+            alert('Super User access is not available for your user.');
+            showEntryPrompt();
+            return;
+          }
+          renderTabContent(tab);
+        });
+        return;
+      }
+      // Render immediately for form tabs/My Submissions, refresh access in background.
+      renderTabContent(tab);
+      refreshAccessState();
+    }
+
+    function buildForm(tab) {
+      const container = document.getElementById('dynamicInputs');
+      container.innerHTML = '';
+      function renderSchema(schema) {
+        const headers = (schema && schema.headers) ? schema.headers : [];
+        const requiredKeys = ((schema && schema.requiredFields) ? schema.requiredFields : []).map(function(k) { return normalizeHeaderKeyClient(k); });
+        const fields = headers
+          .map(function(header) { return createFieldFromHeader(header, requiredKeys); })
+          .filter(function(f) { return !!f; });
+
+        if (fields.length === 0) {
+          container.innerHTML = '<div class="text-sm text-slate-500">No form fields available for this sheet.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        fields.forEach((f, index) => {
+          if (f.name === 'approvedbycl' && userHasCLAccess) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'fade-in ' + (f.colSpan ? 'md:col-span-2' : '');
+          wrap.style.animationDelay = (index * 50) + 'ms';
+
+          const labelWrap = document.createElement('div');
+          labelWrap.className = 'flex items-center gap-2 mb-2';
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 text-[11px] font-medium text-[#0a0a0a] uppercase tracking-wide';
+          label.innerHTML = '<i class="fas fa-' + (f.icon || 'circle') + ' text-[#0a0a0a] text-[10px]"></i> ' + f.label + (f.required ? ' <span class="text-red-500">*</span>' : '');
+          labelWrap.appendChild(label);
+
+          if (f.helptext) {
+            const helpIcon = document.createElement('span');
+            helpIcon.className = 'tooltip';
+            helpIcon.innerHTML = '<i class="fas fa-question-circle text-[#0a0a0a] text-xs cursor-help"></i><span class="tooltip-text">' + f.helptext + '</span>';
+            labelWrap.appendChild(helpIcon);
+          }
+          wrap.appendChild(labelWrap);
+
+          let input;
+          if (f.type === 'select') {
+            input = document.createElement('select');
+            (f.options || []).forEach(opt => {
+              const o = document.createElement('option');
+              o.value = opt.includes('- Select') ? '' : opt;
+              o.text = opt;
+              input.appendChild(o);
+            });
+          } else if (f.type === 'textarea') {
+            input = document.createElement('textarea');
+            input.rows = 4;
+            input.maxLength = 2000;
+            input.placeholder = 'Enter ' + f.label.toLowerCase() + '...';
+          } else {
+            input = document.createElement('input');
+            input.type = f.type;
+            if (f.type !== 'date') input.placeholder = 'Enter ' + f.label.toLowerCase() + '...';
+          }
+
+          input.className = 'input-modern w-full px-4 py-2.5 rounded-lg text-[#0a0a0a] text-sm outline-none' + (f.readOnly ? ' bg-slate-50 cursor-not-allowed' : '');
+          input.name = f.name;
+          input.required = !!(f.required && !f.readOnly);
+          if (f.readOnly) { input.readOnly = true; input.disabled = false; }
+          input.addEventListener('blur', function() { if (typeof this.value === 'string') this.value = this.value.trim(); });
+          if (f.type === 'textarea' && f.colSpan) {
+            const countWrap = document.createElement('div');
+            countWrap.className = 'text-[10px] text-[#0a0a0a] mt-1 text-right';
+            countWrap.innerHTML = '<span id="count-' + f.name + '">0</span> / 2000 chars';
+            input.addEventListener('input', function() {
+              const len = this.value.length;
+              const el = document.getElementById('count-' + f.name);
+              if (el) { el.textContent = len; el.classList.toggle('text-amber-600', len > 2000); }
+            });
+            wrap.appendChild(input);
+            wrap.appendChild(countWrap);
+          } else {
+            wrap.appendChild(input);
+          }
+          container.appendChild(wrap);
+        });
+      }
+
+      const initial = FORM_SCHEMA_CACHE[tab] || getFallbackSchema(tab);
+      renderSchema(initial);
+
+      getFormSchemaForTab(tab, true, function(schema) {
+        const initialHeaders = (initial && initial.headers) ? initial.headers.join('|') : '';
+        const liveHeaders = (schema && schema.headers) ? schema.headers.join('|') : '';
+        const initialReq = (initial && initial.requiredFields) ? initial.requiredFields.join('|') : '';
+        const liveReq = (schema && schema.requiredFields) ? schema.requiredFields.join('|') : '';
+        if (liveHeaders !== initialHeaders || liveReq !== initialReq) {
+          renderSchema(schema);
+        }
+        setTabSwitchLoading(false);
+      });
+    }
+
+    /**
+     * Load autocomplete suggestions from the sheet and attach datalists to form inputs.
+     */
+    function loadSuggestionsForForm(tab) {
+      const suggestionFields = {
+        evolution: ['customername', 'cloud', 'subvertical'],
+        gaps: ['customername', 'cloud', 'subvertical'],
+        dpp: ['customername', 'cloud', 'subvertical'],
+        testing: ['cloud', 'subvertical'],
+        assets: ['customername', 'cloud', 'subvertical', 'requestedby'],
+        demos: ['customername', 'cloud', 'subvertical']
+      };
+      const fields = suggestionFields[tab];
+      const sheetName = getSheetNameForTab(tab);
+      if (!fields || !sheetName || typeof google === 'undefined') return;
+      google.script.run
+        .withSuccessHandler(function(suggestions) {
+          Object.entries(suggestions || {}).forEach(([fieldName, values]) => {
+            const input = document.querySelector('input[name="' + fieldName + '"], textarea[name="' + fieldName + '"]');
+            if (!input || !values || values.length === 0) return;
+            const listId = 'list-' + fieldName;
+            let datalist = document.getElementById(listId);
+            if (!datalist) {
+              datalist = document.createElement('datalist');
+              datalist.id = listId;
+              document.body.appendChild(datalist);
+            }
+            datalist.innerHTML = '';
+            values.forEach(v => {
+              const opt = document.createElement('option');
+              opt.value = v;
+              datalist.appendChild(opt);
+            });
+            input.setAttribute('list', listId);
+            input.setAttribute('autocomplete', 'off');
+          });
+        })
+        .getSuggestionsForForm(sheetName, fields);
+    }
+
+    /**
+     * Enrich form data client-side: trim all string values before submit.
+     */
+    function enrichFormDataBeforeSubmit(formData) {
+      const data = {};
+      formData.forEach((value, key) => {
+        data[key] = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value;
+      });
+      return data;
+    }
+
+    function loadUserSubmissions() {
+      const emptyState = document.getElementById('noRecords');
+      document.getElementById('tablesList').innerHTML = '';
+      document.getElementById('statsCards').innerHTML = '';
+      emptyState.classList.add('hidden');
+      document.getElementById('statsSummary').classList.add('hidden');
+      document.getElementById('recordsSection').classList.add('hidden');
+      document.getElementById('filterIndicator').classList.add('hidden');
+      document.getElementById('loadingText').innerText = "Loading your submissions...";
+      document.getElementById('loading').classList.remove('hidden');
+      currentFilter = 'all';
+
+      if (submissionsCache.my && submissionsCache.my.length > 0) {
+        allSubmissions = submissionsCache.my;
+        document.getElementById('loading').classList.add('hidden');
+        renderSubmissionsView();
+        setTabSwitchLoading(false);
+        return;
+      }
+      if (submissionRequestState.my) {
+        return;
+      }
+      
+      if (typeof google !== 'undefined') {
+        submissionRequestState.my = true;
+        google.script.run
+          .withSuccessHandler(function(response) {
+            submissionRequestState.my = false;
+            document.getElementById('loading').classList.add('hidden');
+            if (response.success && response.records && response.records.length > 0) {
+              allSubmissions = response.records;
+              submissionsCache.my = response.records.slice();
+              renderSubmissionsView();
+            } else {
+              emptyState.classList.remove('hidden');
+            }
+            setTabSwitchLoading(false);
+          })
+          .withFailureHandler(function(err) {
+            submissionRequestState.my = false;
+            document.getElementById('loading').classList.add('hidden');
+            setTabSwitchLoading(false);
+            alert("Error: " + err.message);
+          })
+          .getUserSubmissions();
+      } else {
+        document.getElementById('loading').classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        setTabSwitchLoading(false);
+      }
+    }
+
+    function loadCLViewData() {
+      const emptyState = document.getElementById('noRecords');
+      const emptyTitle = emptyState.querySelector('h3');
+      const emptyDesc = emptyState.querySelector('p');
+      document.getElementById('tablesList').innerHTML = '';
+      document.getElementById('statsCards').innerHTML = '';
+      emptyState.classList.add('hidden');
+      document.getElementById('statsSummary').classList.add('hidden');
+      document.getElementById('recordsSection').classList.add('hidden');
+      document.getElementById('filterIndicator').classList.add('hidden');
+      document.getElementById('loadingText').innerText = "Loading cloud leader view";
+      document.getElementById('loading').classList.remove('hidden');
+      currentFilter = 'all';
+
+      if (submissionsCache.cl && submissionsCache.cl.length > 0) {
+        allSubmissions = submissionsCache.cl;
+        document.getElementById('loading').classList.add('hidden');
+        renderSubmissionsView();
+        setTabSwitchLoading(false);
+        return;
+      }
+      if (submissionRequestState.cl) {
+        return;
+      }
+
+      if (typeof google !== 'undefined') {
+        submissionRequestState.cl = true;
+        google.script.run
+          .withSuccessHandler(function(response) {
+            submissionRequestState.cl = false;
+            document.getElementById('loading').classList.add('hidden');
+            if (response && response.success) {
+              applyAccessState({
+                hasAccess: true,
+                hasHomeAccess: currentAccessState.hasHomeAccess,
+                canViewCl: true,
+                canApproveCl: !!response.canApproveCl,
+                canEditCl: !!response.canEditCl,
+                isCloudLeader: currentAccessState.isCloudLeader,
+                isClAssociate: currentAccessState.isClAssociate,
+                isSuperUser: !!response.isSuperUser || currentAccessState.isSuperUser,
+                allowedClouds: Array.isArray(response.allowedClouds) ? response.allowedClouds : currentAccessState.allowedClouds
+              });
+            }
+            if (response.success && response.records && response.records.length > 0) {
+              allSubmissions = response.records;
+              submissionsCache.cl = response.records.slice();
+              renderSubmissionsView();
+            } else {
+              emptyState.classList.remove('hidden');
+              emptyTitle.innerText = response.message === 'Access denied.' ? 'Access Denied' : 'No Records Found';
+              emptyDesc.innerText = response.message === 'Access denied.' 
+                ? 'You do not have permission to view this section. CL View is restricted to authorized users.' 
+                : 'No records found in any category.';
+            }
+            setTabSwitchLoading(false);
+          })
+          .withFailureHandler(function(err) {
+            submissionRequestState.cl = false;
+            document.getElementById('loading').classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            emptyTitle.innerText = 'Error';
+            emptyDesc.innerText = 'Failed to load data: ' + (err.message || err);
+            setTabSwitchLoading(false);
+          })
+          .getAllSheetData();
+      } else {
+        document.getElementById('loading').classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyTitle.innerText = 'Access Denied';
+        emptyDesc.innerText = 'CL View requires authentication.';
+        setTabSwitchLoading(false);
+      }
+    }
+
+    function loadSuperUserData() {
+      const emptyState = document.getElementById('noRecords');
+      const emptyTitle = emptyState.querySelector('h3');
+      const emptyDesc = emptyState.querySelector('p');
+      document.getElementById('tablesList').innerHTML = '';
+      document.getElementById('statsCards').innerHTML = '';
+      emptyState.classList.add('hidden');
+      document.getElementById('statsSummary').classList.add('hidden');
+      document.getElementById('recordsSection').classList.add('hidden');
+      document.getElementById('filterIndicator').classList.add('hidden');
+      document.getElementById('loadingText').innerText = "Loading access control";
+      document.getElementById('loading').classList.remove('hidden');
+
+      if (submissionsCache.superUser && submissionsCache.superUser.headers) {
+        document.getElementById('loading').classList.add('hidden');
+        renderSuperUserView(submissionsCache.superUser);
+        setTabSwitchLoading(false);
+        return;
+      }
+      if (submissionRequestState.superUser) return;
+
+      if (typeof google !== 'undefined') {
+        submissionRequestState.superUser = true;
+        google.script.run
+          .withSuccessHandler(function(response) {
+            submissionRequestState.superUser = false;
+            document.getElementById('loading').classList.add('hidden');
+            if (response && response.success) {
+              submissionsCache.superUser = {
+                headers: Array.isArray(response.headers) ? response.headers.slice() : [],
+                rows: Array.isArray(response.rows) ? response.rows.map(function(row) { return row.slice(); }) : [],
+                totalCount: response.totalCount || 0
+              };
+              renderSuperUserView(submissionsCache.superUser);
+            } else {
+              emptyState.classList.remove('hidden');
+              emptyTitle.innerText = response && response.message === 'Access denied.' ? 'Access Denied' : 'No Access Control Data';
+              emptyDesc.innerText = response && response.message ? response.message : 'No Access Control data found.';
+            }
+            setTabSwitchLoading(false);
+          })
+          .withFailureHandler(function(err) {
+            submissionRequestState.superUser = false;
+            document.getElementById('loading').classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            emptyTitle.innerText = 'Error';
+            emptyDesc.innerText = 'Failed to load Access Control data: ' + (err.message || err);
+            setTabSwitchLoading(false);
+          })
+          .getAccessControlAdminData();
+      } else {
+        document.getElementById('loading').classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyTitle.innerText = 'Access Denied';
+        emptyDesc.innerText = 'Super User view requires authentication.';
+        setTabSwitchLoading(false);
+      }
+    }
+
+    function renderSuperUserView(data) {
+      const headers = Array.isArray(data && data.headers) ? data.headers : [];
+      const rows = Array.isArray(data && data.rows) ? data.rows.slice() : [];
+      const tablesList = document.getElementById('tablesList');
+      const recordsSection = document.getElementById('recordsSection');
+      const statsSummary = document.getElementById('statsSummary');
+      const emptyState = document.getElementById('noRecords');
+      tablesList.innerHTML = '';
+      statsSummary.classList.add('hidden');
+      emptyState.classList.add('hidden');
+
+      if (!headers.length) {
+        emptyState.classList.remove('hidden');
+        recordsSection.classList.add('hidden');
+        return;
+      }
+
+      recordsSection.classList.remove('hidden');
+      const wrap = document.createElement('div');
+      wrap.className = 'elegant-section overflow-visible fade-in list-table-section';
+
+      const header = document.createElement('div');
+      header.className = 'elegant-section-header px-4 py-3 flex items-center justify-between list-section-header';
+      header.innerHTML = `
+        <div>
+          <h3 class="font-semibold text-[#0a0a0a] text-sm">Access Control</h3>
+          <p class="text-[11px] text-[#0a0a0a]">${rows.length} row${rows.length !== 1 ? 's' : ''}</p>
+        </div>
+        <button type="button" id="superUserNewRowBtn" class="px-3 py-1.5 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-900 text-white">New Row</button>
+      `;
+      wrap.appendChild(header);
+
+      const newRowBtn = header.querySelector('#superUserNewRowBtn');
+      if (newRowBtn) {
+        newRowBtn.addEventListener('click', function() {
+          if (rows.some(function(existingRow) { return existingRow && existingRow.__isDraft; })) {
+            alert('Finish or cancel the current new row first.');
+            return;
+          }
+          const draftRow = headers.map(function() { return ''; });
+          draftRow.__isDraft = true;
+          rows.push(draftRow);
+          submissionsCache.superUser = {
+            headers: headers.slice(),
+            rows: rows.map(function(existingRow) {
+              const copy = existingRow.slice();
+              if (existingRow.__isDraft) copy.__isDraft = true;
+              return copy;
+            }),
+            totalCount: rows.length
+          };
+          superUserAutoEditRowIndex = 'draft-' + rows.length;
+          renderSuperUserView(submissionsCache.superUser);
+        });
+      }
+
+      const tableWrap = document.createElement('div');
+      tableWrap.className = 'overflow-x-auto custom-scrollbar w-full max-w-full';
+      const table = document.createElement('table');
+      table.className = 'w-full text-sm';
+
+      const thead = document.createElement('thead');
+      thead.className = 'bg-slate-50';
+      const headRow = document.createElement('tr');
+      const indexTh = document.createElement('th');
+      indexTh.className = 'px-4 py-2.5 text-left text-[10px] font-semibold text-[#0a0a0a] uppercase tracking-wider whitespace-nowrap border-b border-slate-200';
+      indexTh.textContent = 'Row';
+      headRow.appendChild(indexTh);
+      headers.forEach(function(headerText) {
+        const th = document.createElement('th');
+        th.className = 'px-4 py-2.5 text-left text-[10px] font-semibold text-[#0a0a0a] uppercase tracking-wider whitespace-nowrap border-b border-slate-200';
+        th.textContent = getDisplayHeaderClient(headerText);
+        headRow.appendChild(th);
+      });
+      const actionsTh = document.createElement('th');
+      actionsTh.className = 'px-4 py-2.5 text-left text-[10px] font-semibold text-[#0a0a0a] uppercase tracking-wider whitespace-nowrap border-b border-slate-200';
+      actionsTh.textContent = 'Actions';
+      headRow.appendChild(actionsTh);
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      tbody.className = 'divide-y divide-slate-100';
+      rows.forEach(function(row, rowIdx) {
+        const tr = document.createElement('tr');
+        tr.className = 'table-row transition-colors';
+        const displayRowNumber = rowIdx + 1;
+        const sheetRowNumber = rowIdx + 2;
+        const rowKey = row && row.__isDraft ? ('draft-' + displayRowNumber) : sheetRowNumber;
+        const inputs = [];
+        let committedRow = row.slice();
+
+        const rowCell = document.createElement('td');
+        rowCell.className = 'px-4 py-3 text-xs font-semibold text-slate-500';
+        rowCell.textContent = String(displayRowNumber);
+        tr.appendChild(rowCell);
+
+        headers.forEach(function(headerText, colIdx) {
+          const td = document.createElement('td');
+          td.className = 'px-4 py-3';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = row[colIdx] || '';
+          input.className = 'w-full min-w-[160px] rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-[#0a0a0a]';
+          input.disabled = true;
+          input.addEventListener('keydown', function(evt) {
+            if (evt.key === 'Enter') {
+              evt.preventDefault();
+            } else if (evt.key === 'Escape') {
+              evt.preventDefault();
+              input.value = committedRow[colIdx] || '';
+            }
+          });
+          inputs.push(input);
+          td.appendChild(input);
+          tr.appendChild(td);
+        });
+
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'px-4 py-3 whitespace-nowrap';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'px-3 py-1.5 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-900 text-white';
+        editBtn.textContent = 'Edit';
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'button';
+        submitBtn.className = 'hidden px-3 py-1.5 text-[11px] font-medium rounded bg-emerald-600 hover:bg-emerald-700 text-white mr-2';
+        submitBtn.textContent = 'Submit';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'hidden px-3 py-1.5 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-50';
+        cancelBtn.textContent = 'Cancel';
+
+        function setEditingState(isEditing) {
+          inputs.forEach(function(input) {
+            input.disabled = !isEditing;
+            input.classList.toggle('bg-slate-50', !isEditing);
+            input.classList.toggle('cursor-not-allowed', !isEditing);
+          });
+          editBtn.classList.toggle('hidden', isEditing);
+          submitBtn.classList.toggle('hidden', !isEditing);
+          cancelBtn.classList.toggle('hidden', !isEditing);
+        }
+
+        editBtn.addEventListener('click', function() {
+          committedRow = row.slice();
+          setEditingState(true);
+          if (inputs[0]) inputs[0].focus();
+        });
+
+        cancelBtn.addEventListener('click', function() {
+          if (row.__isDraft) {
+            rows.splice(rowIdx, 1);
+            submissionsCache.superUser = {
+              headers: headers.slice(),
+              rows: rows.map(function(existingRow) {
+                const copy = existingRow.slice();
+                if (existingRow.__isDraft) copy.__isDraft = true;
+                return copy;
+              }),
+              totalCount: rows.length
+            };
+            renderSuperUserView(submissionsCache.superUser);
+            return;
+          }
+          inputs.forEach(function(input, idx) {
+            input.value = committedRow[idx] || '';
+          });
+          setEditingState(false);
+        });
+
+        submitBtn.addEventListener('click', function() {
+          const payload = {};
+          headers.forEach(function(headerText, idx) {
+            payload[headerText] = inputs[idx].value;
+          });
+          submitBtn.disabled = true;
+          cancelBtn.disabled = true;
+          const onSuccess = function(res) {
+            submitBtn.disabled = false;
+            cancelBtn.disabled = false;
+            if (res && res.success && Array.isArray(res.row)) {
+              row.splice(0, row.length);
+              Array.prototype.push.apply(row, res.row);
+              delete row.__isDraft;
+              committedRow = res.row.slice();
+              inputs.forEach(function(input, idx) {
+                input.value = committedRow[idx] || '';
+              });
+              submissionsCache.cl = null;
+              submissionsCache.superUser = null;
+              setEditingState(false);
+              refreshAccessState();
+            } else {
+              alert((res && res.message) || 'Update failed.');
+            }
+          };
+          const onFailure = function(err) {
+            submitBtn.disabled = false;
+            cancelBtn.disabled = false;
+            alert('Error: ' + (err.message || err));
+          };
+          if (row.__isDraft) {
+            google.script.run
+              .withSuccessHandler(onSuccess)
+              .withFailureHandler(onFailure)
+              .createAccessControlRow(payload);
+          } else {
+            google.script.run
+              .withSuccessHandler(onSuccess)
+              .withFailureHandler(onFailure)
+              .updateAccessControlRow(sheetRowNumber, payload);
+          }
+        });
+
+        actionsTd.appendChild(editBtn);
+        actionsTd.appendChild(submitBtn);
+        actionsTd.appendChild(cancelBtn);
+        tr.appendChild(actionsTd);
+
+        tbody.appendChild(tr);
+
+        if (superUserAutoEditRowIndex === rowKey) {
+          setEditingState(true);
+          if (inputs[0]) inputs[0].focus();
+          superUserAutoEditRowIndex = null;
+        }
+      });
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+      wrap.appendChild(tableWrap);
+      tablesList.appendChild(wrap);
+    }
+
+    function renderSubmissionsView() {
+      renderStatsSummary();
+      renderTables();
+      
+      document.getElementById('statsSummary').classList.remove('hidden');
+      document.getElementById('recordsSection').classList.remove('hidden');
+    }
+
+    function renderStatsSummary() {
+      const container = document.getElementById('statsCards');
+      container.innerHTML = '';
+      
+      const categoryCounts = allSubmissions.reduce((acc, rec) => {
+        const norm = normalizeCategoryForDisplay(rec.category);
+        acc[norm] = (acc[norm] || 0) + 1;
+        return acc;
+      }, {});
+      
+      document.getElementById('totalRecordsCount').innerText = `Total: ${allSubmissions.length} records`;
+      
+      const categoriesToShow = [...new Set([...Object.keys(CATEGORY_CONFIG), ...Object.keys(categoryCounts)])];
+      
+      // All Records chip
+      const totalCard = document.createElement('button');
+      totalCard.type = 'button';
+      totalCard.className = `stat-chip px-4 py-2 rounded-lg border border-slate-200 bg-white text-left ${currentFilter === 'all' ? 'active' : ''}`;
+      totalCard.onclick = () => filterByCategory('all');
+      totalCard.innerHTML = `<span class="font-bold">${allSubmissions.length}</span><span class="text-xs opacity-90 ml-1.5">All</span>`;
+      container.appendChild(totalCard);
+      
+      // Category chips
+      categoriesToShow.forEach(cat => {
+        const count = categoryCounts[cat] || 0;
+        const cfg = CATEGORY_CONFIG[cat] || { icon: 'folder' };
+        
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `stat-chip px-4 py-2 rounded-lg border border-slate-200 bg-white text-left ${currentFilter === cat ? 'active' : ''}`;
+        card.onclick = () => filterByCategory(cat);
+        card.innerHTML = `<span class="font-bold">${count}</span><span class="text-xs opacity-90 ml-1.5 truncate max-w-[100px]">${cat}</span>`;
+        container.appendChild(card);
+      });
+    }
+
+    function filterByCategory(category) {
+      currentFilter = category;
+      
+      // Update filter indicator
+      const filterIndicator = document.getElementById('filterIndicator');
+      if (category === 'all') {
+        filterIndicator.classList.add('hidden');
+      } else {
+        filterIndicator.classList.remove('hidden');
+        document.getElementById('filterName').innerText = category;
+      }
+      
+      renderStatsSummary();
+      renderTables();
+    }
+
+    function clearFilter() {
+      filterByCategory('all');
+    }
+
+    function formatCellValue(val) {
+      if (val === null || val === undefined || val === '') return '-';
+      if (val instanceof Date) return val.toLocaleDateString();
+      if (typeof val === 'object') {
+        try { return JSON.stringify(val); } catch (e) { return String(val); }
+      }
+      return String(val);
+    }
+
+    function getStatusColor(status) {
+      const s = String(status).toLowerCase();
+      if (s.includes('complete') || s.includes('done') || s.includes('delivered') || s.includes('approved') || s.includes('resolved')) return 'bg-emerald-100 text-emerald-700';
+      if (s.includes('progress') || s.includes('active') || s.includes('review')) return 'bg-amber-100 text-amber-700';
+      if (s.includes('rejected') || s.includes('closed')) return 'bg-slate-100 text-[#0a0a0a]';
+      return 'bg-slate-100 text-[#0a0a0a]';
+    }
+
+    function normalizeHeaderKey(h) {
+      return String(h || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    }
+
+    /** Normalize category names for display - merge variants like "Demos & KT" to match tab "Demo&KT" */
+    function normalizeCategoryForDisplay(cat) {
+      if (!cat || typeof cat !== 'string') return cat || '';
+      const c = String(cat).trim();
+      if (/^demos?\s*[&\u0026]\s*kt$/i.test(c)) return 'Demo&KT';
+      return c;
+    }
+
+    function reorderColumnsForDisplay(headers, showApprovedColumn) {
+      const nk = (h) => normalizeHeaderKey(h);
+      const statusIdx = headers.findIndex((h, i) => i > 0 && nk(h) === 'status');
+      const interimIdx = headers.findIndex((h, i) => i > 0 && nk(h) === 'interimstatus');
+      const approvedIdx = headers.findIndex((h, i) => i > 0 && nk(h) === 'approvedbycl');
+      const minSI = Math.min(statusIdx >= 0 ? statusIdx : 9999, interimIdx >= 0 ? interimIdx : 9999);
+      const maxSI = Math.max(statusIdx >= 0 ? statusIdx : -1, interimIdx >= 0 ? interimIdx : -1);
+      const indices = [0];
+      for (let i = 1; i < headers.length; i++) {
+        if (i === approvedIdx) continue;
+        if (i === minSI && maxSI >= 0) {
+          if (statusIdx >= 0) indices.push(statusIdx);
+          if (interimIdx >= 0 && interimIdx !== statusIdx) indices.push(interimIdx);
+        } else if (i !== statusIdx && i !== interimIdx) {
+          indices.push(i);
+        }
+      }
+      if (showApprovedColumn && approvedIdx >= 0) indices.push(approvedIdx);
+      return { headers: indices.map(i => headers[i]), indices };
+    }
+
+    function renderTables() {
+      const container = document.getElementById('tablesList');
+      container.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      
+      // Filter submissions based on current filter (use normalized display names)
+      const filteredSubmissions = currentFilter === 'all' 
+        ? allSubmissions 
+        : allSubmissions.filter(r => normalizeCategoryForDisplay(r.category) === currentFilter);
+      
+      if (filteredSubmissions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-14 rounded-lg border border-slate-200 bg-slate-50">
+            <p class="text-[#0a0a0a] font-medium">No records for this category.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const grouped = filteredSubmissions.reduce((acc, rec) => {
+        const norm = normalizeCategoryForDisplay(rec.category);
+        if (!acc[norm]) acc[norm] = [];
+        acc[norm].push(rec);
+        return acc;
+      }, {});
+      
+      const isCLView = document.getElementById('mainContentPane').classList.contains('cl-view-compact');
+      
+      Object.keys(grouped).forEach((cat, index) => {
+        const cfg = CATEGORY_CONFIG[cat] || { color: 'slate', icon: 'folder', gradient: 'from-slate-500 to-slate-400' };
+        let records = grouped[cat];
+        records = records.slice().sort((a, b) => (b.sortDate || 0) - (a.sortDate || 0));
+        let sortState = { origIdx: 0, dir: 'desc' };
+        
+        const section = document.createElement('div');
+        section.className = 'elegant-section overflow-visible fade-in list-table-section';
+        section.dataset.category = cat;
+        section.style.animationDelay = `${index * 80}ms`;
+        
+        const header = document.createElement('div');
+        header.className = 'elegant-section-header px-4 py-3 flex items-center justify-between list-section-header cursor-pointer';
+        header.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <i class="fas fa-chevron-right list-chevron text-[#0a0a0a] text-xs flex-shrink-0 transition-transform duration-200"></i>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-[#0a0a0a] truncate text-sm">${normalizeCategoryForDisplay(cat)}</h3>
+              <p class="text-[11px] text-[#0a0a0a]">${records.length} record${records.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+          ${isCLView ? `<button type="button" class="export-cat-btn px-3 py-1.5 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-900 text-white" data-category="${cat.replace(/"/g, '&quot;')}">Export</button>` : ''}
+        `;
+        section.appendChild(header);
+        
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'overflow-x-auto custom-scrollbar w-full max-w-full list-collapse-content collapsed' + (isCLView ? ' cl-table-wrap' : '');
+        tableWrap.style.minHeight = '1px';
+        const chevron = header.querySelector('.list-chevron');
+        let hasRenderedRows = false;
+        let pendingRenderData = records;
+        header.addEventListener('click', function(e) {
+          if (e.target.closest('.export-cat-btn')) return;
+          tableWrap.classList.toggle('collapsed');
+          if (chevron) chevron.style.transform = tableWrap.classList.contains('collapsed') ? 'rotate(0deg)' : 'rotate(90deg)';
+          if (!tableWrap.classList.contains('collapsed') && !hasRenderedRows) {
+            renderRows(sortRecords(pendingRenderData || records));
+            hasRenderedRows = true;
+          }
+        });
+
+        if (isCLView) {
+          header.querySelector('.export-cat-btn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            exportCategoryClRecords(this.dataset.category);
+          });
+        }
+        
+        const table = document.createElement('table');
+        table.className = 'w-full text-sm' + (isCLView ? ' cl-table' : '');
+        
+        const { headers: displayHeaders, indices: displayIndices } = reorderColumnsForDisplay(records[0].headers, true);
+        
+        const thead = document.createElement('thead');
+        thead.className = 'bg-slate-50';
+        const headerRow = document.createElement('tr');
+        displayHeaders.forEach((h, colIdx) => {
+          const origIdx = displayIndices[colIdx];
+          const th = document.createElement('th');
+          th.className = 'px-4 py-2.5 text-left text-[10px] font-semibold text-[#0a0a0a] uppercase tracking-wider whitespace-nowrap border-b border-slate-200';
+          const label = origIdx === 0 ? 'Created' : getDisplayHeaderClient(h);
+          const canSort = isCLView || origIdx === 0;
+          if (canSort) {
+            th.classList.add('cursor-pointer', 'select-none');
+            th.dataset.origIdx = String(origIdx);
+          }
+          th.innerHTML = label + (canSort ? '<span class="ml-1 text-[10px] text-slate-400 sort-indicator"></span>' : '');
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        const filterRow = document.createElement('tr');
+        filterRow.className = 'bg-slate-50/50 border-b border-slate-100';
+        displayIndices.forEach((origIdx, colIdx) => {
+          const td = document.createElement('td');
+          td.className = 'px-2 py-1.5';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = 'Filter...';
+          inp.className = 'col-filter-input';
+          inp.dataset.colIdx = String(colIdx);
+          inp.dataset.origIdx = String(displayIndices[colIdx]);
+          td.appendChild(inp);
+          filterRow.appendChild(td);
+        });
+        thead.appendChild(filterRow);
+        table.appendChild(thead);
+        
+        const tbody = document.createElement('tbody');
+        tbody.className = 'divide-y divide-slate-100';
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        section.appendChild(tableWrap);
+        fragment.appendChild(section);
+        
+        function getComparableValue(rec, origIdx) {
+          if (origIdx === 0) return rec.sortDate || 0;
+          const v = rec.data[origIdx];
+          if (v === null || v === undefined) return '';
+          if (v instanceof Date) return v.getTime();
+          return String(v).toLowerCase();
+        }
+
+        function sortRecords(recs) {
+          const dirMul = sortState.dir === 'asc' ? 1 : -1;
+          return recs.slice().sort((a, b) => {
+            const av = getComparableValue(a, sortState.origIdx);
+            const bv = getComparableValue(b, sortState.origIdx);
+            if (av < bv) return -1 * dirMul;
+            if (av > bv) return 1 * dirMul;
+            return 0;
+          });
+        }
+
+        function updateSortIndicators() {
+          headerRow.querySelectorAll('th[data-orig-idx]').forEach(function(th) {
+            const indicator = th.querySelector('.sort-indicator');
+            if (!indicator) return;
+            const idx = parseInt(th.dataset.origIdx, 10);
+            if (idx === sortState.origIdx) {
+              indicator.textContent = sortState.dir === 'asc' ? '▲' : '▼';
+              indicator.classList.remove('text-slate-400');
+              indicator.classList.add('text-sky-600');
+            } else {
+              indicator.textContent = '';
+              indicator.classList.remove('text-sky-600');
+              indicator.classList.add('text-slate-400');
+            }
+          });
+        }
+
+        function renderRows(recs) {
+          tbody.innerHTML = '';
+          const rowsFragment = document.createDocumentFragment();
+          recs.forEach(rec => {
+            const row = document.createElement('tr');
+            row.className = 'table-row transition-colors';
+            displayIndices.forEach((origIdx) => {
+              const td = document.createElement('td');
+                td.className = 'px-4 py-3';
+              const header = (rec.headers[origIdx] || '').toString();
+              const headerKey = normalizeHeaderKey(header);
+              const val = rec.data[origIdx];
+              const formattedVal = origIdx === 0 ? rec.timestamp : formatCellValue(val);
+              if (origIdx === 0) {
+                td.innerHTML = `<span class="font-medium text-[#0a0a0a] text-sm">${formattedVal}</span>`;
+              } else if (isCLView && headerKey === 'approvedbycl' && currentAccessState.canApproveCl) {
+                const sel = document.createElement('select');
+                sel.className = 'text-[11px] px-2 py-1 rounded border border-slate-200 bg-white min-w-[80px]';
+                sel.innerHTML = '<option value="">- Select -</option><option value="Approved"' + (formattedVal === 'Approved' ? ' selected' : '') + '>Approved</option><option value="Rejected"' + (formattedVal === 'Rejected' ? ' selected' : '') + '>Rejected</option>';
+                sel.addEventListener('change', function() {
+                  const v = this.value;
+                  const prevVal = (formattedVal === '-' || !formattedVal) ? '' : formattedVal;
+                  sel.disabled = true;
+                  google.script.run
+                    .withSuccessHandler(function(res) {
+                      sel.disabled = false;
+                      if (res.success) {
+                        sel.value = (res.value || '');
+                        rec.data[origIdx] = res.value || '';
+                        submissionsCache.my = null;
+                        submissionsCache.cl = null;
+                      } else {
+                        alert(res.message || 'Update failed');
+                        sel.value = prevVal;
+                      }
+                    })
+                    .withFailureHandler(function(e) { sel.disabled = false; alert('Error: ' + e.message); sel.value = prevVal; })
+                    .updateApprovedByCL(rec.category, rec.rowIndex, v);
+                });
+                td.appendChild(sel);
+              } else if (isCLView && currentAccessState.canEditCl && headerKey !== 'approvedbycl') {
+                const isMultiline = headerKey === 'comments' || headerKey === 'outcome';
+                const editor = document.createElement(isMultiline ? 'textarea' : 'input');
+                if (!isMultiline) editor.type = 'text';
+                editor.className = isMultiline
+                  ? 'w-full min-w-[180px] rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-[#0a0a0a] resize-y'
+                  : 'w-full min-w-[140px] rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-[#0a0a0a]';
+                if (isMultiline) editor.rows = 2;
+                editor.value = formattedVal === '-' ? '' : formattedVal;
+
+                let committedValue = editor.value;
+                const revertValue = function(value) {
+                  editor.value = value;
+                  committedValue = value;
+                };
+
+                const persistValue = function(nextValue, prevValue) {
+                  if (nextValue === prevValue) return;
+                  editor.disabled = true;
+                  google.script.run
+                    .withSuccessHandler(function(res) {
+                      editor.disabled = false;
+                      if (res.success) {
+                        const persisted = res.value || '';
+                        rec.data[origIdx] = persisted;
+                        revertValue(persisted);
+                        submissionsCache.my = null;
+                        submissionsCache.cl = null;
+                      } else {
+                        alert(res.message || 'Update failed');
+                        revertValue(prevValue);
+                      }
+                    })
+                    .withFailureHandler(function(err) {
+                      editor.disabled = false;
+                      alert('Error: ' + (err.message || err));
+                      revertValue(prevValue);
+                    })
+                    .updateClRecordField(rec.category, rec.rowIndex, header, nextValue);
+                };
+
+                editor.addEventListener('focus', function() {
+                  committedValue = editor.value;
+                });
+                editor.addEventListener('blur', function() {
+                  persistValue(editor.value, committedValue);
+                });
+                editor.addEventListener('keydown', function(evt) {
+                  if (!isMultiline && evt.key === 'Enter') {
+                    evt.preventDefault();
+                    editor.blur();
+                  } else if (isMultiline && evt.key === 'Enter' && (evt.metaKey || evt.ctrlKey)) {
+                    evt.preventDefault();
+                    editor.blur();
+                  } else if (evt.key === 'Escape') {
+                    evt.preventDefault();
+                    revertValue(committedValue);
+                    editor.blur();
+                  }
+                });
+                td.appendChild(editor);
+              } else if (headerKey === 'status' || headerKey === 'interimstatus') {
+                td.innerHTML = `<span class="status-badge ${getStatusColor(val)}">${formattedVal}</span>`;
+              } else {
+                td.innerHTML = `<span class="text-[#0a0a0a] text-sm">${formattedVal === '-' ? '<span class="text-[#0a0a0a]">—</span>' : formattedVal}</span>`;
+              }
+              row.appendChild(td);
+            });
+            rowsFragment.appendChild(row);
+          });
+          tbody.appendChild(rowsFragment);
+        }
+        
+        function applyFilters() {
+          const inputs = tableWrap.querySelectorAll('.col-filter-input');
+          const filters = {};
+          inputs.forEach((inp) => {
+            const origIdx = parseInt(inp.dataset.origIdx, 10);
+            const q = (inp.value || '').trim().toLowerCase();
+            if (q) filters[origIdx] = q;
+          });
+          const filtered = Object.keys(filters).length === 0 ? records : records.filter(r => {
+            for (const origIdx in filters) {
+              const val = String(r.data[parseInt(origIdx, 10)] ?? '').toLowerCase();
+              if (!val.includes(filters[origIdx])) return false;
+            }
+            return true;
+          });
+          pendingRenderData = filtered;
+          if (!tableWrap.classList.contains('collapsed')) {
+            renderRows(sortRecords(filtered));
+            hasRenderedRows = true;
+          }
+        }
+
+        headerRow.querySelectorAll('th[data-orig-idx]').forEach(function(th) {
+          th.addEventListener('click', function() {
+            const idx = parseInt(th.dataset.origIdx, 10);
+            if (sortState.origIdx === idx) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+            else { sortState.origIdx = idx; sortState.dir = (idx === 0 ? 'desc' : 'asc'); }
+            updateSortIndicators();
+            applyFilters();
+          });
+        });
+
+        updateSortIndicators();
+        pendingRenderData = records;
+        
+        const debouncedApplyFilters = debounce(applyFilters, 120);
+        tableWrap.querySelectorAll('.col-filter-input').forEach(inp => {
+          inp.addEventListener('input', debouncedApplyFilters);
+        });
+      });
+      container.appendChild(fragment);
+    }
+
+    function resetView() {
+      document.getElementById('activeForm').reset();
+      document.getElementById('successMsg').classList.add('hidden');
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('loadingText').innerText = "Saving your record...";
+    }
+
+    document.getElementById('activeForm').onsubmit = function(e) {
+      e.preventDefault();
+      document.getElementById('loadingText').innerText = "Saving your record...";
+      document.getElementById('loading').classList.remove('hidden');
+      
+      const formData = new FormData(this);
+      const data = enrichFormDataBeforeSubmit(formData);
+      const sheetName = getSheetNameForTab(currentTab);
+      const schema = FORM_SCHEMA_CACHE[currentTab] || getFallbackSchema(currentTab);
+      const headers = (schema && schema.headers) ? schema.headers : [];
+      
+      if (typeof google !== 'undefined') {
+        google.script.run
+          .withSuccessHandler(function(response) {
+            document.getElementById('loading').classList.add('hidden');
+            if (response.success) {
+              document.getElementById('successEmailBox').innerText = "Submitted as: " + response.email;
+              document.getElementById('successMsg').classList.remove('hidden');
+              submissionsCache.my = null;
+              submissionsCache.cl = null;
+              submissionsCache.superUser = null;
+              refreshAccessAndCurrentView();
+            } else {
+              alert("Error: " + response.message);
+            }
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('loading').classList.add('hidden');
+            alert("Script Error: " + err.message);
+          })
+          .saveData(sheetName, data, headers);
+      } else {
+        document.getElementById('loading').classList.add('hidden');
+        alert("Google Script environment not detected.");
+      }
+    };
+
+    window.onload = function() {
+      const sel = document.getElementById('formTypeSelect');
+      if (sel) sel.value = '';
+      seedAccessFromCache();
+      showEntryPrompt();
+      requestBootPayload();
+
+      var homeBtnEl = document.getElementById('homeBtn');
+      if (homeBtnEl) {
+        homeBtnEl.addEventListener('mouseenter', preloadHomeContent);
+      }
+      
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const savedTheme = localStorage.getItem('gdc-theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+      if (themeIcon) themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun text-amber-400 text-sm' : 'fas fa-moon text-slate-300 text-sm';
+      themeToggle?.addEventListener('click', function() {
+        const curr = document.body.getAttribute('data-theme') || 'light';
+        const next = curr === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', next);
+        if (themeIcon) themeIcon.className = next === 'dark' ? 'fas fa-sun text-amber-400 text-sm' : 'fas fa-moon text-slate-300 text-sm';
+        localStorage.setItem('gdc-theme', next);
+      });
+
+    };
+  </script>
+</body>
+</html>
